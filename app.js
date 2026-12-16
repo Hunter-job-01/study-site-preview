@@ -245,8 +245,7 @@ function renderTerms(s, body) {
         <div id="termsbody">
             <div class="table-wrap"><table class="table"><thead><tr><th>المصطلح</th><th>المعنى</th><th>سطر تكرره</th></tr></thead><tbody>${rows}</tbody></table></div>
             <p class="p small" style="margin-top:12px">اقرأ العمود الأول بالإنجليزي، وبعدين العربي، وبعدين السطر الأخير اللي بتقوله لنفسك.</p>
-        </div>
-        <p class="p small">عرفت ${known} من ${s.terms.length} مصطلح.</p>`;
+        </div>`;
 
     body.querySelectorAll('[data-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -306,7 +305,7 @@ function renderQuiz(s, body) {
     }
     const p = prog(s.id);
     if (!quizState[s.id]) {
-        quizState[s.id] = { answers: s.mcq.map(() => null), index: 0, hint: false, submitted: false };
+        quizState[s.id] = { answers: s.mcq.map(() => null), index: 0, hint: false, submitted: false, prevBest: p.mcq.best };
     }
     const st = quizState[s.id];
 
@@ -319,11 +318,11 @@ function renderQuiz(s, body) {
             <p class="wrong-yours">إجابتك: ${st.answers[i] === null ? 'سيبتها فاضية' : esc(q.options[st.answers[i]])}</p>
             <p class="wrong-right">الصح: ${esc(q.options[q.correct])}</p>
             <p class="wrong-why">${esc(q.why)}</p></div>`).join('');
-        body.innerHTML = `<div class="score"><span class="score-num">${pct}%</span><span class="score-sub">${score} من ${s.mcq.length} — أحسن درجة قبل كده ${p.mcq.best} من ${s.mcq.length}</span></div>
+        body.innerHTML = `<div class="score"><span class="score-num">${pct}%</span><span class="score-sub">${score} من ${s.mcq.length} — أحسن نتيجة قبل كده ${st.prevBest || 0} من ${s.mcq.length}</span></div>
             ${wrong.length ? `<p class="lead">اللي غلطت فيه (${wrong.length}):</p>${wrongHtml}` : `<div class="done-box">كله صح. لو عايز تتأكد إنك مش بتحفظ الشكل، اعمله تاني بعد شوية.</div>`}
             <p style="margin-top:16px"><button type="button" class="btn primary" id="restart">ابدأ الاختبار من الأول</button></p>`;
         document.getElementById('restart').addEventListener('click', () => {
-            quizState[s.id] = { answers: s.mcq.map(() => null), index: 0, hint: false, submitted: false };
+            quizState[s.id] = { answers: s.mcq.map(() => null), index: 0, hint: false, submitted: false, prevBest: prog(s.id).mcq.best };
             renderQuiz(s, body);
         });
         return;
